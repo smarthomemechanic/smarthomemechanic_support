@@ -1,0 +1,17 @@
+name: Smart Home Mechanic
+version: "0.1.0"
+slug: smarthomemechanic
+description: Sends a small, pseudonymous usage report, only after you turn it on
+url: https://github.com/smarthomemechanic/smarthomemechanic_support/tree/main/smarthomemechanic
+stage: experimental
+arch:
+  - aarch64
+  - amd64
+init: false
+# Needed to count integrations. DOCS.md lists what is read and what is sent.
+homeassistant_api: true
+options:
+  telemetry: false
+schema:
+  telemetry: bool
+  endpoint: "match(^(https?://\\S+)?$)?"

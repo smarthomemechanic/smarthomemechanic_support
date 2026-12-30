@@ -1,8 +1,16 @@
 # Smart Home Mechanic
 
-Sends a small, pseudonymous usage report to smarthomemechanic.com once a day:
-a random ID, the version of this app, your Home Assistant version and the number
-of loaded integrations.
+Sends a pseudonymous usage report to smarthomemechanic.com once a day and each
+time it starts. The report has a random ID and:
+
+- versions of Home Assistant and this app, the type of installation and hardware,
+  and the database in use
+- installed integrations, apps and Marketplace projects, and available updates
+- how many entities of each kind you have, such as lights, automations and people
+- which integrations failed, and the type, place in the code and number of errors
+
+It has no names of your devices, entities, rooms or people, no states, no location
+and no log messages.
 
 **Reports are on by default, and the first one is sent when you start the app.**
 If you don't want to send them, open the **Configuration** tab, turn off **Send

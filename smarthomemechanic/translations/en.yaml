@@ -2,9 +2,12 @@ configuration:
   telemetry:
     name: Send usage reports
     description: >-
-      Once a day, send a random ID, the version of this app, your Home Assistant
-      version and the number of loaded integrations. On by default. While it is
-      off, start the app to see the report in the Log tab without sending it.
+      Once a day and after each start, send a random ID and what your Home
+      Assistant runs: versions, type of hardware, integrations, apps, Marketplace
+      projects, available updates, the number of entities of each kind, and which
+      errors occurred. The Documentation tab has the full list. On by default.
+      While it is off, start the app to see the report in the Log tab without
+      sending it.
   endpoint:
     name: Report server (for testing)
     description: >-

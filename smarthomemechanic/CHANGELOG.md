@@ -6,6 +6,8 @@
   and available updates, the number of entities of each kind, failed integrations,
   and the type and place of errors. The Documentation tab describes each of them.
 - The app also sends a report each time it starts, not only once a day.
+- When a version of the app becomes too old for the server, it stops sending and
+  shows a notification in Home Assistant that asks you to update it.
 - Because the report has more details, Auto update doesn't install this version
   by itself.
 

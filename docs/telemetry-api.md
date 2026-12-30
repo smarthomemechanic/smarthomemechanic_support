@@ -155,18 +155,42 @@ All fields are required. The server rejects a body with other fields.
 
 ## Answers
 
-The app ignores the body of the answer.
+The app ignores the body of the answer, except with `410`.
 
 | Status | When |
 | --- | --- |
 | `204` | The report is stored. The app sends the next one in 24 hours, or when it is restarted |
 | `400` | The body is not valid |
 | `413` | The body is over 4 KB (version 1) or 256 KB (version 2) |
+| `410` | The server no longer accepts this version of the report. See below |
 | `429` | Too many requests |
 
-After anything other than 2xx, the app tries again after 1 minute, then doubles
+After anything other than 2xx or a `410` for a retired version, the app tries again after 1 minute, then doubles
 the wait up to an hour. It doesn't follow redirects, so the address must answer
 directly.
+
+### Retired versions
+
+When a version is retired, its address answers every request like this, whatever the
+body is. It stores nothing.
+
+```http
+HTTP/1.1 410 Gone
+Content-Type: application/json
+
+{
+  "error": "version_retired",
+  "message": "This version of the report is no longer accepted. Update the Smart Home Mechanic app."
+}
+```
+
+The app looks at the status and at `error`, which must be exactly
+`version_retired`. `message` is for people and can change.
+
+| App version | What it does |
+| --- | --- |
+| 0.3.0 and later | Stops sending, writes an error to its log and shows a notification in Home Assistant that the app must be updated. The notification comes back every day. After an update the app sends again and removes the notification. A restart without an update sends one more report, so it also recovers if a version was retired by mistake |
+| Before 0.3.0 | Doesn't know this answer. It keeps trying, at most once an hour, and writes a warning to its log. The user sees nothing else |
 
 ## Rules for the server
 
@@ -187,3 +211,6 @@ Add or change a field only with a new `schema` number and a new address
 (`/api/telemetry/v3`), and update the table in the app's
 [documentation](../smarthomemechanic/DOCS.md) in the same change. Release the app
 only after the live server accepts the new version.
+
+Older versions stay available next to the new one while people update. Retire one
+only when hardly anyone uses it.

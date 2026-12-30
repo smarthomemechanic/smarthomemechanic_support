@@ -9,7 +9,7 @@ import time
 import uuid
 from pathlib import Path
 
-from report import HomeAssistant, ReportError, build_report, request
+from report import HomeAssistant, ReportError, VersionRetired, build_report, request
 
 # docs/telemetry-api.md describes the request to the server.
 ENDPOINT = "https://smarthomemechanic.com/api/telemetry/v2"
@@ -18,6 +18,12 @@ RETRY_FIRST = 60
 RETRY_MAX = 60 * 60
 # A restart sends a new report, but a restart loop must not flood the server.
 MIN_INTERVAL = 5 * 60
+
+UPDATE_NOTICE = (
+    "This version of the Smart Home Mechanic app is too old, and "
+    "smarthomemechanic.com no longer accepts its reports. Please update the app: "
+    "open **Settings** and select its update."
+)
 
 log = logging.getLogger("telemetry")
 
@@ -74,11 +80,33 @@ class Telemetry:
         self.save_state(state)
         log.info("Sent. The next report is due in 24 hours.")
 
+    def notify(self, message):
+        """Show or remove the notification. Return whether that worked."""
+        try:
+            self.home_assistant.notify(message)
+        except ReportError as err:
+            log.warning("Can't change the notification in Home Assistant: %s", err)
+            return False
+        return True
+
+    def wait_for_update(self):
+        """Send nothing more. Remind the user every day until the app is updated.
+
+        Home Assistant forgets notifications when it restarts.
+        """
+        log.error(
+            "This version of the app is too old. The server no longer accepts its "
+            "reports, so nothing more is sent. Update the app."
+        )
+        while not self.stop.wait(DAY if self.notify(UPDATE_NOTICE) else RETRY_MAX):
+            log.error("This version of the app is too old. Update the app.")
+
     def run(self):
         options = json.loads(self.options_file.read_text())
         if options.get("telemetry") is not True:
             self.state_file.unlink(missing_ok=True)
             log.info("Usage reports are off. Nothing is sent.")
+            self.notify(None)
             # Home Assistant may still be starting, so try until the report shows.
             while not self.preview() and not self.stop.wait(RETRY_FIRST):
                 pass
@@ -94,7 +122,11 @@ class Telemetry:
         while not self.stop.wait(max(wait, 0)):
             try:
                 self.send(endpoint, state)
+                self.notify(None)
                 wait, retry = DAY, RETRY_FIRST
+            except VersionRetired:
+                self.wait_for_update()
+                return
             except ReportError as err:
                 log.warning("Not sent, trying again in %d minutes. %s", retry // 60, err)
                 wait, retry = retry, min(retry * 2, RETRY_MAX)

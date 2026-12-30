@@ -63,6 +63,24 @@ class ReportError(Exception):
     """The report could not be built or sent."""
 
 
+class VersionRetired(ReportError):
+    """The server no longer accepts reports from this version of the app."""
+
+
+def is_retired(err):
+    """Tell the server's answer for a retired version from any other error.
+
+    The body is checked too, because something between the app and the server, such
+    as a proxy, could also answer with status 410.
+    """
+    if not isinstance(err, urllib.error.HTTPError) or err.code != 410:
+        return False
+    try:
+        return json.loads(err.read(4096))["error"] == "version_retired"
+    except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError):
+        return False
+
+
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     """Refuse redirects, so a report only goes to the configured server."""
 
@@ -78,7 +96,8 @@ def request(url, headers, data=None):
         with opener.open(req, timeout=TIMEOUT) as response:
             return response.read()
     except (OSError, http.client.HTTPException, ValueError) as err:
-        raise ReportError(f"{url}: {err}") from err
+        kind = VersionRetired if is_retired(err) else ReportError
+        raise kind(f"{url}: {err}") from err
 
 
 def is_public(repository):
@@ -112,7 +131,7 @@ def matching(pattern, value):
 
 
 class HomeAssistant:
-    """Read-only access through the Supervisor."""
+    """Access through the Supervisor. It only reads, except for one notification."""
 
     def __init__(self, supervisor_url, token):
         self.url = supervisor_url
@@ -128,6 +147,16 @@ class HomeAssistant:
             return json.loads(body)
         except ValueError as err:
             raise ReportError(f"{path}: the answer is not JSON") from err
+
+    def notify(self, message):
+        """Show the app's notification, or remove it if there is no message."""
+        path = "/core/api/services/persistent_notification"
+        notification = {"notification_id": "smarthomemechanic"}
+        if message is None:
+            self.rest(f"{path}/dismiss", notification)
+        else:
+            notification |= {"title": "Smart Home Mechanic", "message": message}
+            self.rest(f"{path}/create", notification)
 
     def commands(self, *types):
         """Run WebSocket commands. Return each answer, or None for a failed command."""

@@ -54,7 +54,8 @@ isn't derived from your hardware or your account.
 ## What the app can access
 
 The app needs Home Assistant's API permission. That permission covers more than the
-app uses. The app only reads, and changes nothing. It asks for:
+app uses. The app changes nothing, except for showing or removing its own notification. It
+reads:
 
 - the Supervisor's basic information, for the versions and the type of hardware
 - Home Assistant's configuration, integrations and system information
@@ -69,6 +70,13 @@ integration entries and log messages. The app ignores them.
 To find out if a repository that you added to the Marketplace is public, the app
 opens its page on GitHub without a login. GitHub sees your IP address and the name
 of the repository, like when the Marketplace itself checks for updates.
+
+## If the app is too old
+
+New versions of the app can use a new report format. At some point the server stops
+accepting an old one. The app then stops sending reports, writes an error to its log
+and shows a notification in Home Assistant every day until you update it. The app
+never installs an update by itself. That is up to you and the **Auto update** switch.
 
 ## Turn it off
 

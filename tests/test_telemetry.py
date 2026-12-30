@@ -114,10 +114,15 @@ class Fake(BaseHTTPRequestHandler):
         body = self.rfile.read(int(self.headers["Content-Length"]))
         if self.path == "/core/api/template":
             return self.do_GET()
+        if self.path.startswith("/core/api/services/"):
+            self.server.services.append((self.path[19:], json.loads(body)))
+            return self.reply(self.server.services_status, [])
         self.server.received.append((self.path, dict(self.headers), json.loads(body)))
         status = self.server.statuses.pop(0) if self.server.statuses else 204
         if status == 302:
             return self.reply(302, Location="/elsewhere")
+        if status == 410:
+            return self.reply(410, self.server.gone)
         return self.reply(status)
 
 
@@ -127,6 +132,9 @@ class TelemetryTest(unittest.TestCase):
         self.server.received = []
         self.server.statuses = []
         self.server.github = {}
+        self.server.gone = {"error": "version_retired", "message": "secret"}
+        self.server.services = []
+        self.server.services_status = 200
         self.config = {
             "state": "RUNNING",
             "location_name": "secret home",
@@ -429,6 +437,41 @@ class TelemetryTest(unittest.TestCase):
             output = self.on()
         self.assertEqual(self.server.received, [])
         self.assertIn("refused the connection", output)
+
+    def test_retired_version_stops_and_asks_for_an_update(self):
+        self.server.statuses = [410]
+        output = self.on(rounds=3)
+        self.assertEqual(len(self.server.received), 1)
+        self.assertEqual(self.waits[1:], [telemetry.DAY] * 3)
+        self.assertIn("ERROR:telemetry:This version of the app is too old", output)
+        paths = [path for path, _ in self.server.services]
+        self.assertEqual(paths, ["persistent_notification/create"] * 3)
+        self.assertIn("update the app", self.server.services[0][1]["message"])
+        self.assertNotIn("secret", json.dumps(self.server.services))
+
+        # After an update the server accepts the report again.
+        self.server.services.clear()
+        self.on()
+        self.assertEqual(len(self.server.received), 2)
+        [(path, data)] = self.server.services
+        self.assertEqual(path, "persistent_notification/dismiss")
+        self.assertEqual(data, {"notification_id": "smarthomemechanic"})
+
+    def test_failed_notification_is_tried_again_sooner(self):
+        self.server.statuses = [410]
+        self.server.services_status = 500
+        self.on(rounds=2)
+        self.assertEqual(self.waits[1:], [telemetry.RETRY_MAX] * 2)
+        self.assertEqual(len(self.server.received), 1)
+
+    def test_other_410_answers_are_ordinary_failures(self):
+        for body in (None, [], {}, {"error": "gone"}):
+            with self.subTest(body):
+                self.server.gone = body
+                self.server.statuses = [410]
+                self.on(rounds=1)
+                self.assertEqual(self.waits[1:], [telemetry.RETRY_FIRST])
+        self.assertEqual(self.server.services, [])
 
     def test_restart_keeps_the_id_and_sends_after_a_few_minutes(self):
         self.on()

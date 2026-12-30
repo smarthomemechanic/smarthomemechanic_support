@@ -20,9 +20,14 @@ jobs:
         with:
           path: ./smarthomemechanic
       - run: docker build -t app --build-arg BUILD_VERSION=test --build-arg BUILD_ARCH=amd64 smarthomemechanic
-      - name: Start the app with reports off
+      - name: Start the app with reports off, then stop it
         run: |
           mkdir data
           echo '{"telemetry": false}' > data/options.json
-          docker run --rm -e SUPERVISOR_TOKEN=x -v "$PWD/data:/data" app 2>&1 | tee log
+          docker run -d --name app -e SUPERVISOR_TOKEN=x -v "$PWD/data:/data" app
+          sleep 10
+          docker logs app 2>&1 | tee log
           grep "Usage reports are off" log
+          test "$(docker inspect -f '{{.State.Running}}' app)" = true
+          # The Supervisor kills an app that takes longer than 10 seconds to stop.
+          timeout 9 docker stop -t 30 app

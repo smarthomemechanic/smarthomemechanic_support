@@ -103,13 +103,14 @@ class Telemetry:
         temporary.replace(self.state_file)
 
     def preview(self):
-        """Log the report without sending it."""
+        """Log the report without sending it. Return whether that worked."""
         try:
             report = self.build_report("(created when you turn reports on)")
         except ReportError as err:
             log.warning("Can't show the report now: %s", err)
-            return
+            return False
         log.info("This is what would be sent:\n%s", json.dumps(report, indent=2))
+        return True
 
     def send(self, endpoint, state):
         report = self.build_report(state["instance_id"])
@@ -128,7 +129,11 @@ class Telemetry:
         if options.get("telemetry") is not True:
             self.state_file.unlink(missing_ok=True)
             log.info("Usage reports are off. Nothing is sent.")
-            self.preview()
+            # Home Assistant may still be starting, so try until the report shows.
+            while not self.preview() and not self.stop.wait(RETRY_FIRST):
+                pass
+            # Stay up: the Supervisor's watchdog restarts an app that exits.
+            self.stop.wait()
             return
         endpoint = options.get("endpoint") or ENDPOINT
 

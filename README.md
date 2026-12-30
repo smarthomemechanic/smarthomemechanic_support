@@ -15,7 +15,7 @@ You need Home Assistant OS, because apps don't run in Home Assistant Container.
 1. Click the button above, or add `https://github.com/smarthomemechanic/smarthomemechanic_support`
    under **Repositories** in the app store.
 2. Install **Smart Home Mechanic**. Your Home Assistant builds it, so this can take a few minutes.
-3. Follow the app's Documentation tab. Reports are off until you turn them on.
+3. Follow the setup steps on the app's page. Reports are off until you turn them on.
 
 ## Report server
 

@@ -78,7 +78,7 @@ class TelemetryTest(unittest.TestCase):
         (self.data / "options.json").write_text(json.dumps(options))
         app = telemetry.Telemetry(self.data, self.url, "token")
 
-        def wait(seconds):
+        def wait(seconds=None):
             self.waits.append(seconds)
             return len(self.waits) > rounds
 
@@ -100,6 +100,16 @@ class TelemetryTest(unittest.TestCase):
         self.assertEqual(self.server.received, [])
         self.assertIn('"integration_count": 3', output)
         self.assertFalse((self.data / "state.json").exists())
+
+    def test_off_keeps_running(self):
+        self.run_app(telemetry=False)
+        self.assertEqual(self.waits, [None])
+
+    def test_off_shows_the_report_once_home_assistant_has_started(self):
+        self.config["state"] = "STARTING"
+        output = self.run_app(rounds=2, telemetry=False)
+        self.assertEqual(self.waits[:2], [60, 60])
+        self.assertNotIn("would be sent", output)
 
     def test_missing_option_counts_as_off(self):
         self.run_app(endpoint=f"{self.url}/v1")

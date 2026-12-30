@@ -10,11 +10,6 @@ arch:
 init: false
 # Needed for almost everything in the report. DOCS.md lists what is read and what is sent.
 homeassistant_api: true
-# Auto update skips versions that send more than the version before promised:
-# reports are on by default since 0.2.0 and hold more details since 0.3.0.
-breaking_versions:
-  - "0.2.0"
-  - "0.3.0"
 options:
   telemetry: true
 schema:

@@ -8,15 +8,12 @@
 - The app also sends a report each time it starts, not only once a day.
 - When a version of the app becomes too old for the server, it stops sending and
   shows a notification in Home Assistant that asks you to update it.
-- Because the report has more details, Auto update doesn't install this version
-  by itself.
 
 ## 0.2.0
 
 - **Usage reports are now on by default.** If you never saved the app's
   configuration, reports start after this update. To prevent that, turn off
   **Send usage reports** in the Configuration tab and save before you update.
-- Because of this change, Auto update doesn't install this version by itself.
 
 ## 0.1.1
 

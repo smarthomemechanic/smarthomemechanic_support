@@ -19,4 +19,10 @@ jobs:
       - uses: frenck/action-addon-linter@v2.21
         with:
           path: ./smarthomemechanic
-      - run: docker build --build-arg BUILD_VERSION=test --build-arg BUILD_ARCH=amd64 smarthomemechanic
+      - run: docker build -t app --build-arg BUILD_VERSION=test --build-arg BUILD_ARCH=amd64 smarthomemechanic
+      - name: Start the app with reports off
+        run: |
+          mkdir data
+          echo '{"telemetry": false}' > data/options.json
+          docker run --rm -e SUPERVISOR_TOKEN=x -v "$PWD/data:/data" app 2>&1 | tee log
+          grep "Usage reports are off" log

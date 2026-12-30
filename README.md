@@ -4,7 +4,7 @@ A Home Assistant app repository (apps were formerly called add-ons).
 
 | App | What it does |
 | --- | --- |
-| [Smart Home Mechanic](smarthomemechanic/) | Sends a small, pseudonymous usage report once a day. You can turn it off. [What is sent](smarthomemechanic/DOCS.md#what-is-sent) |
+| [Smart Home Mechanic](smarthomemechanic/) | Sends a pseudonymous usage report once a day. You can turn it off. [What is sent](smarthomemechanic/DOCS.md#what-is-sent) |
 
 ## Install
 
@@ -20,12 +20,13 @@ You need Home Assistant OS, because apps don't run in Home Assistant Container.
 
 ## Report server
 
-Reports go to `https://smarthomemechanic.com/api/telemetry/v1`. The request is
+Reports go to `https://smarthomemechanic.com/api/telemetry/v2`. The request is
 described in [docs/telemetry-api.md](docs/telemetry-api.md).
 
 ## Development
 
 ```shell
+pip install -r smarthomemechanic/requirements.txt
 python3 -m unittest discover -s tests
 docker build --build-arg BUILD_VERSION=dev --build-arg BUILD_ARCH=amd64 smarthomemechanic
 ```

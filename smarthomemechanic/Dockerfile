@@ -1,5 +1,8 @@
 FROM ghcr.io/home-assistant/base-python:3.14-alpine3.23
 
+COPY requirements.txt /tmp/
+RUN pip install --no-cache-dir -r /tmp/requirements.txt
+
 COPY app /app
 
 ENV PYTHONUNBUFFERED=1

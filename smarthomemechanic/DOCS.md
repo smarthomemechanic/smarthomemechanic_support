@@ -20,6 +20,8 @@ day and each time it starts. Reports are on by default, and you can turn them of
 | `app_version` | `0.3.0` | Version of this app |
 | `homeassistant_version` | `2026.12.3` | Version of Home Assistant |
 | `install_type` | `os` | Home Assistant OS or Supervised |
+| `os_version` | `17.0` | Version of Home Assistant OS |
+| `supported`, `healthy` | `true` | Whether Home Assistant considers your system supported and healthy |
 | `machine`, `arch` | `green`, `aarch64` | Type of hardware |
 | `database` | `sqlite` | Database that keeps your history |
 | `integrations` | `hue`, `mqtt` | Loaded integrations, including built-in ones |

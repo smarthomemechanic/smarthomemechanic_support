@@ -23,6 +23,9 @@ User-Agent: smarthomemechanic/0.3.0
   "app_version": "0.3.0",
   "homeassistant_version": "2026.12.3",
   "install_type": "os",
+  "os_version": "17.0",
+  "supported": true,
+  "healthy": true,
   "machine": "green",
   "arch": "aarch64",
   "database": "sqlite",
@@ -66,6 +69,9 @@ Three kinds of values are used below:
 | `app_version` | string | 1 to 32 characters from `A-Z a-z 0-9 . + -` |
 | `homeassistant_version` | string | 1 to 32 characters from `A-Z a-z 0-9 . + -` |
 | `install_type` | string | `os` or `supervised`. Other installations can't run apps |
+| `os_version` | version | Version of Home Assistant OS. Null for `supervised` |
+| `supported` | boolean | Whether Home Assistant supports this installation |
+| `healthy` | boolean or null | Whether the Supervisor finds the system healthy. Null when unknown |
 | `machine` | string or null | 1 to 64 characters from `A-Z a-z 0-9 _ . -`, such as `green`, `raspberrypi4-64` or `generic-x86-64` |
 | `arch` | string | 1 to 64 characters from `A-Z a-z 0-9 _ . -`, such as `aarch64` or `amd64` |
 | `database` | string or null | `sqlite`, `mysql` (also MariaDB) or `postgresql`. Null when unknown |

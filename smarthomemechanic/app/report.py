@@ -174,6 +174,16 @@ def database(health):
     return engine if engine in DATABASES else None
 
 
+def healthy(health):
+    """Return the Supervisor's own verdict, or None when it is unknown."""
+    try:
+        value = health["data"]["hassio"]["info"]["healthy"]
+    except (KeyError, TypeError):
+        return None
+    # An unhealthy system has a description of the failure here instead of True.
+    return value is True
+
+
 def exception_type(traceback):
     """Return the module and the class of the first exception in a traceback.
 
@@ -330,6 +340,9 @@ def _build_report(home_assistant, instance_id):
         "homeassistant_version": info["homeassistant"],
         # Home Assistant Container and Core can't run apps.
         "install_type": "os" if info["hassos"] else "supervised",
+        "os_version": version(info["hassos"]),
+        "supported": info["supported"] is True,
+        "healthy": healthy(health),
         "machine": matching(SLUG, info["machine"]),
         "arch": info["arch"],
         "database": database(health),

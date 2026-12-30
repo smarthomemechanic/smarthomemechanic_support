@@ -140,6 +140,7 @@ class TelemetryTest(unittest.TestCase):
                 "data": {
                     "homeassistant": "2026.12.3",
                     "hassos": "17.0",
+                    "supported": True,
                     "machine": "green",
                     "arch": "aarch64",
                     "hostname": "secret-host",
@@ -159,7 +160,10 @@ class TelemetryTest(unittest.TestCase):
             ],
             "system_health/info": {
                 "type": "initial",
-                "data": {"recorder": {"info": {"database_engine": "sqlite"}}},
+                "data": {
+                    "recorder": {"info": {"database_engine": "sqlite"}},
+                    "hassio": {"info": {"healthy": True}},
+                },
             },
             "system_log/list": [],
         }
@@ -241,6 +245,9 @@ class TelemetryTest(unittest.TestCase):
                 "app_version": "0.1.0",
                 "homeassistant_version": "2026.12.3",
                 "install_type": "os",
+                "os_version": "17.0",
+                "supported": True,
+                "healthy": True,
                 "machine": "green",
                 "arch": "aarch64",
                 "database": "sqlite",
@@ -367,6 +374,18 @@ class TelemetryTest(unittest.TestCase):
                     [(store, "shop/card", "1.0", "1.0")],
                 )
                 self.config["components"].remove(store)
+
+    def test_supervised_and_unhealthy(self):
+        self.server.answers["/info"]["data"] |= {"hassos": None, "supported": False}
+        health = self.server.commands["system_health/info"]["data"]
+        health["hassio"]["info"]["healthy"] = {"type": "failed", "error": "Unhealthy"}
+        del health["recorder"]
+        sent = self.sent()
+        self.assertEqual(sent["install_type"], "supervised")
+        self.assertIsNone(sent["os_version"])
+        self.assertIs(sent["supported"], False)
+        self.assertIs(sent["healthy"], False)
+        self.assertIsNone(sent["database"])
 
     def test_marketplace_that_is_not_set_up(self):
         self.config["components"].append("marketplace")

@@ -4,7 +4,7 @@ Sends a pseudonymous usage report to smarthomemechanic.com once a day and each
 time it starts. The report has a random ID and:
 
 - versions of Home Assistant and this app, the type of installation and hardware,
-  and the database in use
+  the database in use, and whether the system is supported and healthy
 - installed integrations, apps and Marketplace projects, and available updates
 - how many entities of each kind you have, such as lights, automations and people
 - which integrations failed, and the type, place in the code and number of errors

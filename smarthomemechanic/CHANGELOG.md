@@ -1,7 +1,8 @@
 ## 0.3.0
 
 - **The usage report has more details.** It now also has the type of installation
-  and hardware, the database, the lists of integrations, apps, Marketplace projects
+  and hardware, the operating system version, whether the system is supported and
+  healthy, the database, the lists of integrations, apps, Marketplace projects
   and available updates, the number of entities of each kind, failed integrations,
   and the type and place of errors. The Documentation tab describes each of them.
 - The app also sends a report each time it starts, not only once a day.

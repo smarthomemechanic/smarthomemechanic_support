@@ -8,7 +8,6 @@ arch:
   - aarch64
   - amd64
 init: false
-startup: application
 # Needed to count integrations. DOCS.md lists what is read and what is sent.
 homeassistant_api: true
 options:

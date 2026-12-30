@@ -1,4 +1,4 @@
-"""Send an opt-in daily usage report. DOCS.md describes the report to users."""
+"""Send a daily usage report, unless the user turned it off. DOCS.md describes the report to users."""
 
 import http.client
 import json

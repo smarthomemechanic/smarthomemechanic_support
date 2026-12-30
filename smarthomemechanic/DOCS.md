@@ -1,21 +1,22 @@
 # Smart Home Mechanic
 
 This is an early test version. It does one thing: once a day it sends a small
-usage report, and only after you turn that on.
+usage report. Reports are on by default, and you can turn them off.
 
-## Turn it on
+## See the report before it is sent
 
-1. Start the app and open the **Log** tab. It shows the report, and nothing is sent.
-2. If you are happy with it, open the **Configuration** tab, turn on **Send usage
-   reports**. Leave **Report server** empty.
-3. Save and restart the app. The log shows every report it sends.
+1. Before you start the app, open the **Configuration** tab, turn off **Send usage
+   reports** and save.
+2. Start the app and open the **Log** tab. It shows the report, and nothing is sent.
+3. If you are happy with it, turn **Send usage reports** on again, save and restart
+   the app. The log shows every report it sends.
 
 ## What is sent
 
 | Field | Example | Meaning |
 | --- | --- | --- |
 | `schema` | `1` | Version of the report format |
-| `instance_id` | `5f0c…` | Random ID, created when you turn reports on |
+| `instance_id` | `5f0c…` | Random ID, created before the first report |
 | `app_version` | `0.1.0` | Version of this app |
 | `homeassistant_version` | `2026.12.3` | Version of Home Assistant |
 | `integration_count` | `87` | How many integrations are loaded, including built-in ones |

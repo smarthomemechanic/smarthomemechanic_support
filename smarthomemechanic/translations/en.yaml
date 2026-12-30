@@ -3,7 +3,7 @@ configuration:
     name: Send usage reports
     description: >-
       Once a day, send a random ID, the version of this app, your Home Assistant
-      version and the number of loaded integrations. Off by default. While it is
+      version and the number of loaded integrations. On by default. While it is
       off, start the app to see the report in the Log tab without sending it.
   endpoint:
     name: Report server (for testing)

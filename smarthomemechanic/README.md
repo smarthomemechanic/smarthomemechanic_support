@@ -1,6 +1,12 @@
 # Smart Home Mechanic
 
-Sends a small, pseudonymous usage report once a day, only after you turn it on.
+Sends a small, pseudonymous usage report to smarthomemechanic.com once a day:
+a random ID, the version of this app, your Home Assistant version and the number
+of loaded integrations.
+
+**Reports are on by default, and the first one is sent when you start the app.**
+If you don't want to send them, open the **Configuration** tab, turn off **Send
+usage reports** and save before you start it.
 
 ## Set it up
 
@@ -12,7 +18,4 @@ After installing, on this page:
 
    ![The Controls card with Start and the three switches turned on](https://raw.githubusercontent.com/smarthomemechanic/smarthomemechanic_support/main/docs/images/controls.png)
 
-3. To send reports, open the **Configuration** tab, turn on **Send usage
-   reports**, save and restart the app.
-
-The **Documentation** tab lists exactly what is sent.
+The **Documentation** tab describes the report in detail.

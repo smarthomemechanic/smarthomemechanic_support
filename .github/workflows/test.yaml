@@ -1,0 +1,22 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s tests -v
+      - uses: frenck/action-addon-linter@v2.21
+        with:
+          path: ./smarthomemechanic
+      - run: docker build --build-arg BUILD_VERSION=test --build-arg BUILD_ARCH=amd64 smarthomemechanic

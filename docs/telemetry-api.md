@@ -22,9 +22,21 @@ User-Agent: smarthomemechanic/0.3.0
   "instance_id": "5f0c1c1e-8a55-4c0e-9a57-0d8a4d1b7c11",
   "app_version": "0.3.0",
   "homeassistant_version": "2026.12.3",
-  "integrations": ["hue", "mqtt", "sun"],
+  "install_type": "os",
+  "machine": "green",
+  "arch": "aarch64",
+  "database": "sqlite",
+  "integrations": ["automation", "hacs", "hue", "light", "person"],
+  "failed_integrations": [
+    {"integration": "hue", "state": "setup_retry"}
+  ],
+  "entity_counts": {"automation": 14, "light": 23, "person": 2, "script": 5},
   "addons": [
-    {"slug": "core_mosquitto", "name": "Mosquitto broker", "version": "6.5.1"}
+    {"slug": "core_mosquitto", "name": "Mosquitto broker", "version": "6.5.1", "repository": "Official apps"}
+  ],
+  "hacs": [
+    {"repository": "hacs/integration", "category": "integration", "custom": false, "installed": "2.0.5"},
+    {"repository": "example/some-card", "category": "plugin", "custom": true, "installed": null}
   ],
   "updates": [
     {"integration": "hassio", "name": "Home Assistant Core", "installed": "2026.12.3", "latest": "2026.12.4"},
@@ -34,8 +46,14 @@ User-Agent: smarthomemechanic/0.3.0
 }
 ```
 
-All fields are required. The server rejects a body with other fields, also inside
-the lists. A list can be empty.
+All fields are required, also inside the lists. The server rejects a body with
+other fields. A list can be empty, and so can `entity_counts` (`{}`).
+
+Three kinds of values are used below:
+
+- **domain**: 1 to 64 characters from `a-z 0-9 _`
+- **version**: string or null, 1 to 64 characters, no control characters
+- **name**: 1 to 100 characters, no control characters
 
 | Field | Type | Rule |
 | --- | --- | --- |
@@ -43,27 +61,49 @@ the lists. A list can be empty.
 | `instance_id` | string | Random UUID version 4, lower case with dashes |
 | `app_version` | string | 1 to 32 characters from `A-Z a-z 0-9 . + -` |
 | `homeassistant_version` | string | 1 to 32 characters from `A-Z a-z 0-9 . + -` |
-| `integrations` | list of strings | Up to 1000, sorted, no duplicates. Each has 1 to 64 characters from `a-z 0-9 _` |
-| `addons` | list of objects | Up to 200, one for each `slug` |
+| `install_type` | string | `os` or `supervised`. Other installations can't run apps |
+| `machine` | string or null | 1 to 64 characters from `A-Z a-z 0-9 _ . -`, such as `green`, `raspberrypi4-64` or `generic-x86-64` |
+| `arch` | string | 1 to 64 characters from `A-Z a-z 0-9 _ . -`, such as `aarch64` or `amd64` |
+| `database` | string or null | `sqlite`, `mysql` (also MariaDB) or `postgresql`. Null when unknown |
+| `integrations` | list of domains | Up to 1000, sorted, no duplicates |
+| `failed_integrations` | list | Up to 200, sorted, no duplicates |
+| `failed_integrations[].integration` | domain | |
+| `failed_integrations[].state` | string | `setup_error`, `setup_retry`, `migration_error` or `failed_unload` |
+| `entity_counts` | object | Up to 200 keys. The key is a domain, the value an integer from 1 to 1000000 |
+| `addons` | list | Up to 200, one for each `slug` |
 | `addons[].slug` | string | 1 to 64 characters from `A-Z a-z 0-9 _ . -` |
-| `addons[].name` | string | 1 to 100 characters, no control characters |
-| `addons[].version` | string or null | 1 to 64 characters, no control characters |
-| `updates` | list of objects | Up to 500. Two devices of the same kind give two equal entries |
-| `updates[].integration` | string | Like an entry of `integrations` |
-| `updates[].name` | string or null | 1 to 100 characters, no control characters |
-| `updates[].installed` | string or null | 1 to 64 characters, no control characters |
-| `updates[].latest` | string or null | 1 to 64 characters, no control characters |
+| `addons[].name` | name or null | |
+| `addons[].version` | version | |
+| `addons[].repository` | name or null | Name of the app repository it comes from |
+| `hacs` | list or null | Up to 500. Null when HACS isn't installed or can't be read |
+| `hacs[].repository` | string | GitHub `owner/name`, up to 140 characters from `A-Z a-z 0-9 _ . - /` |
+| `hacs[].category` | domain | Kind of project, such as `integration`, `plugin` (a dashboard card) or `theme` |
+| `hacs[].custom` | boolean | True when the user added the repository, false when HACS offers it to everyone |
+| `hacs[].installed` | version | Null when the repository was added but nothing from it is installed |
+| `updates` | list | Up to 500. Two devices of the same kind can give two equal entries |
+| `updates[].integration` | domain | |
+| `updates[].name` | string or null | 1 to 140 characters, no control characters |
+| `updates[].installed` | version | |
+| `updates[].latest` | version | |
 
 Lengths count Unicode characters, not bytes. Names and versions come from other
 people's software, so escape them wherever they are shown.
 
-- `integrations` are the loaded integrations, including built-in ones such as
-  `http`. Version 1's `integration_count` is the length of this list.
-- `addons` are the installed apps. Apps from the user's own `local` folder are left out.
-- `updates` are the updates that Home Assistant offers. An update the user skipped
-  isn't one of them. `name` is set only for `hassio` (Home Assistant Core, Operating
-  System, Supervisor and apps) and `hacs` (the GitHub repository). For everything
-  else it is null, because it could be a name the user typed in.
+- `integrations` are the loaded integrations, including built-in ones such as `http`.
+- `entity_counts` holds the number of automations (`automation`), scripts (`script`)
+  and people (`person`). A missing key means there are none.
+- `updates` are the updates that Home Assistant and HACS offer. `name` is set only
+  for `hassio` (Home Assistant Core, Operating System, Supervisor and apps) and
+  `hacs` (the GitHub repository).
+
+The app leaves out what could identify someone:
+
+- Names that users give to devices, entities and integration entries. The `name`
+  of an update is null where it could be one.
+- Apps from the user's own `local` folder.
+- HACS repositories that aren't public on GitHub.
+- Custom integrations that didn't come from a public HACS repository, everywhere
+  in the report.
 
 ## Version 1
 
@@ -96,7 +136,7 @@ The app ignores the body of the answer.
 
 | Status | When |
 | --- | --- |
-| `204` | The report is stored. The app sends the next one in 24 hours |
+| `204` | The report is stored. The app sends the next one in 24 hours, or when it is restarted |
 | `400` | The body is not valid |
 | `413` | The body is over 4 KB (version 1) or 256 KB (version 2) |
 | `429` | Too many requests |
@@ -109,8 +149,9 @@ directly.
 
 - The request has no key or login, because the app's code is public. Anyone can
   send a made-up report, so limit the request rate and treat the numbers as estimates.
-- The same `instance_id` can report more than once a day, for example when an
-  answer was lost or a backup was restored. Count distinct IDs, not requests.
+- The same `instance_id` can report more than once a day, because the app also
+  reports when it starts, at most every 5 minutes. The newest report replaces the
+  earlier ones of that day. Count distinct IDs, not requests.
 - When someone updates the app, their `instance_id` stays the same and moves from
   version 1 to version 2.
 - Don't store the sender's IP address with a report. A rate limiter may keep it briefly.

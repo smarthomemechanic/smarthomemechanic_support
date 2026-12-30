@@ -26,7 +26,7 @@ User-Agent: smarthomemechanic/0.3.0
   "machine": "green",
   "arch": "aarch64",
   "database": "sqlite",
-  "integrations": ["automation", "hacs", "hue", "light", "person"],
+  "integrations": ["automation", "hue", "light", "marketplace", "person"],
   "failed_integrations": [
     {"integration": "hue", "state": "setup_retry"}
   ],
@@ -34,14 +34,18 @@ User-Agent: smarthomemechanic/0.3.0
   "addons": [
     {"slug": "core_mosquitto", "name": "Mosquitto broker", "version": "6.5.1", "repository": "Official apps"}
   ],
-  "hacs": [
-    {"repository": "hacs/integration", "category": "integration", "custom": false, "installed": "2.0.5"},
+  "marketplace": [
+    {"repository": "example/some-theme", "category": "theme", "custom": false, "installed": "1.0.0"},
     {"repository": "example/some-card", "category": "plugin", "custom": true, "installed": null}
   ],
   "updates": [
     {"integration": "hassio", "name": "Home Assistant Core", "installed": "2026.12.3", "latest": "2026.12.4"},
-    {"integration": "hacs", "name": "hacs/integration", "installed": "2.0.5", "latest": "2.0.6"},
+    {"integration": "marketplace", "name": "example/some-theme", "installed": "1.0.0", "latest": "1.1.0"},
     {"integration": "shelly", "name": null, "installed": "1.4.4", "latest": "1.5.0"}
+  ],
+  "problems": [
+    {"integration": "hue", "level": "error", "exception": "TimeoutError", "source": "components/hue/bridge.py:121", "count": 7},
+    {"integration": "mqtt", "level": "warning", "exception": null, "source": null, "count": 1}
   ]
 }
 ```
@@ -75,16 +79,22 @@ Three kinds of values are used below:
 | `addons[].name` | name or null | |
 | `addons[].version` | version | |
 | `addons[].repository` | name or null | Name of the app repository it comes from |
-| `hacs` | list or null | Up to 500. Null when HACS isn't installed or can't be read |
-| `hacs[].repository` | string | GitHub `owner/name`, up to 140 characters from `A-Z a-z 0-9 _ . - /` |
-| `hacs[].category` | domain | Kind of project, such as `integration`, `plugin` (a dashboard card) or `theme` |
-| `hacs[].custom` | boolean | True when the user added the repository, false when HACS offers it to everyone |
-| `hacs[].installed` | version | Null when the repository was added but nothing from it is installed |
+| `marketplace` | list or null | Up to 500. Null when the Marketplace isn't set up or can't be read |
+| `marketplace[].repository` | string | GitHub `owner/name`, up to 140 characters from `A-Z a-z 0-9 _ . - /` |
+| `marketplace[].category` | domain | Kind of project, such as `integration`, `plugin` (a dashboard card) or `theme` |
+| `marketplace[].custom` | boolean | True when the user added the repository, false when the Marketplace offers it to everyone |
+| `marketplace[].installed` | version | Null when the repository was added but nothing from it is installed |
 | `updates` | list | Up to 500. Two devices of the same kind can give two equal entries |
 | `updates[].integration` | domain | |
 | `updates[].name` | string or null | 1 to 140 characters, no control characters |
 | `updates[].installed` | version | |
 | `updates[].latest` | version | |
+| `problems` | list or null | Up to 100, most frequent first. Null when the log can't be read |
+| `problems[].integration` | domain or null | Null for Home Assistant's own core |
+| `problems[].level` | string | `warning`, `error` or `critical` |
+| `problems[].exception` | string or null | Class name, 1 to 64 characters from `A-Z a-z 0-9 _` |
+| `problems[].source` | string or null | File and line, up to 170 characters from `a-z 0-9 _ / . :` |
+| `problems[].count` | integer | 1 to 1000000000 |
 
 Lengths count Unicode characters, not bytes. Names and versions come from other
 people's software, so escape them wherever they are shown.
@@ -92,18 +102,25 @@ people's software, so escape them wherever they are shown.
 - `integrations` are the loaded integrations, including built-in ones such as `http`.
 - `entity_counts` holds the number of automations (`automation`), scripts (`script`)
   and people (`person`). A missing key means there are none.
-- `updates` are the updates that Home Assistant and HACS offer. `name` is set only
-  for `hassio` (Home Assistant Core, Operating System, Supervisor and apps) and
-  `hacs` (the GitHub repository).
+- `updates` are the updates that Home Assistant offers. `name` is set only for
+  `hassio` (Home Assistant Core, Operating System, Supervisor and apps), and for
+  `marketplace` and `hacs` (the GitHub repository).
+- `marketplace` comes from Home Assistant's Marketplace, or from HACS before Home
+  Assistant 2026.12.
+- `problems` are the warnings and errors that Home Assistant holds in its log
+  overview: by default the latest 50 different ones since it started. The counts
+  start again with Home Assistant, so don't add them up over days.
 
 The app leaves out what could identify someone:
 
 - Names that users give to devices, entities and integration entries. The `name`
   of an update is null where it could be one.
 - Apps from the user's own `local` folder.
-- HACS repositories that aren't public on GitHub.
-- Custom integrations that didn't come from a public HACS repository, everywhere
+- Marketplace repositories that aren't public on GitHub.
+- Custom integrations that didn't come from a public Marketplace repository, everywhere
   in the report.
+- The text of log messages, the names of loggers, and files that aren't part of
+  Home Assistant or a public integration.
 
 ## Version 1
 

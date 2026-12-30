@@ -1,5 +1,7 @@
 FROM ghcr.io/home-assistant/base-python:3.14-alpine3.23
 
+RUN pip install --no-cache-dir websocket-client==1.9.2
+
 COPY app /app
 
 ENV PYTHONUNBUFFERED=1

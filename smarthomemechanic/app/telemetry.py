@@ -1,85 +1,33 @@
 """Send a daily usage report, unless the user turned it off. DOCS.md describes the report to users."""
 
-import http.client
 import json
 import logging
 import os
 import signal
 import threading
 import time
-import urllib.request
 import uuid
 from pathlib import Path
 
+from report import HomeAssistant, ReportError, build_report, request
+
 # docs/telemetry-api.md describes the request to the server.
-ENDPOINT = "https://smarthomemechanic.com/api/telemetry/v1"
-SCHEMA = 1
+ENDPOINT = "https://smarthomemechanic.com/api/telemetry/v2"
 DAY = 24 * 60 * 60
 RETRY_FIRST = 60
 RETRY_MAX = 60 * 60
-TIMEOUT = 30
+# A restart sends a new report, but a restart loop must not flood the server.
+MIN_INTERVAL = 5 * 60
 
 log = logging.getLogger("telemetry")
-
-
-class ReportError(Exception):
-    """The report could not be built or sent."""
-
-
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    """Refuse redirects, so a report only goes to the configured server."""
-
-    def redirect_request(self, *args, **kwargs):
-        return None
-
-
-def request(url, headers, data=None):
-    """Return the response body, or raise ReportError."""
-    try:
-        opener = urllib.request.build_opener(NoRedirect)
-        req = urllib.request.Request(url, data=data, headers=headers)
-        with opener.open(req, timeout=TIMEOUT) as response:
-            return response.read()
-    except (OSError, http.client.HTTPException, ValueError) as err:
-        raise ReportError(f"{url}: {err}") from err
 
 
 class Telemetry:
     def __init__(self, data_dir, supervisor_url, token):
         self.options_file = Path(data_dir) / "options.json"
         self.state_file = Path(data_dir) / "state.json"
-        self.supervisor_url = supervisor_url
-        self.token = token
+        self.home_assistant = HomeAssistant(supervisor_url, token)
         self.stop = threading.Event()
-
-    def _get(self, path):
-        body = request(
-            f"{self.supervisor_url}{path}", {"Authorization": f"Bearer {self.token}"}
-        )
-        try:
-            return json.loads(body)
-        except ValueError as err:
-            raise ReportError(f"{path}: the answer is not JSON") from err
-
-    def build_report(self, instance_id):
-        """Pick the reported fields one by one. Never pass an API answer through."""
-        try:
-            info = self._get("/addons/self/info")["data"]
-            versions = self._get("/info")["data"]
-            config = self._get("/core/api/config")
-            if config["state"] != "RUNNING":
-                raise ReportError("Home Assistant is still starting")
-            # "sensor.mqtt" is a platform of the integration "mqtt", listed separately.
-            integrations = {c for c in config["components"] if "." not in c}
-            return {
-                "schema": SCHEMA,
-                "instance_id": instance_id,
-                "app_version": info["version"],
-                "homeassistant_version": versions["homeassistant"],
-                "integration_count": len(integrations),
-            }
-        except (KeyError, TypeError) as err:
-            raise ReportError(f"Unexpected answer from Home Assistant: {err!r}") from err
 
     def load_state(self):
         """Return the saved state, or a new one if there is none that can be used."""
@@ -105,7 +53,9 @@ class Telemetry:
     def preview(self):
         """Log the report without sending it. Return whether that worked."""
         try:
-            report = self.build_report("(created when you turn reports on)")
+            report = build_report(
+                self.home_assistant, "(created when you turn reports on)"
+            )
         except ReportError as err:
             log.warning("Can't show the report now: %s", err)
             return False
@@ -113,7 +63,7 @@ class Telemetry:
         return True
 
     def send(self, endpoint, state):
-        report = self.build_report(state["instance_id"])
+        report = build_report(self.home_assistant, state["instance_id"])
         log.info("Sending to %s:\n%s", endpoint, json.dumps(report, indent=2))
         headers = {
             "Content-Type": "application/json",
@@ -139,8 +89,8 @@ class Telemetry:
 
         state = self.load_state()
         retry = RETRY_FIRST
-        # min(): a clock that was once wrong must not postpone the report for years.
-        wait = min(state["last_sent"] + DAY - time.time(), DAY)
+        # min(): a clock that was once wrong must not postpone the report.
+        wait = min(state["last_sent"] + MIN_INTERVAL - time.time(), MIN_INTERVAL)
         while not self.stop.wait(max(wait, 0)):
             try:
                 self.send(endpoint, state)

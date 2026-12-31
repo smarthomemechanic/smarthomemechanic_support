@@ -1,7 +1,11 @@
 # Smart Home Mechanic
 
-This is an early test version. It does one thing: it sends a usage report once a
-day and each time it starts. Reports are off until you turn them on.
+This is an early test version. It does two things:
+
+- It sends a usage report once a day and each time it starts. Reports are off until you
+  turn them on.
+- It connects this Home Assistant to your account on smarthomemechanic.com, when you
+  ask it to.
 
 ## Turn it on
 
@@ -13,6 +17,47 @@ system we know nothing about, so everything we add to the app later will need th
 
 By turning reports on, you agree that the app reads and sends the data listed in
 [What is sent](#what-is-sent). You can [turn them off](#turn-it-off) at any time.
+
+## Connect your account
+
+You need usage reports turned on. The reports themselves work without an account.
+
+1. Open the app and select **Open web UI**, then **Connect**. The app shows a code.
+2. Select **Open our website** and sign in. If you create a new account, confirm your
+   email first, then come back to the app and open our website again.
+3. Check that the code on our website is the same as in the app, and allow the connection.
+
+Your Home Assistant is then on our website under **My homes**, as "Home". You can rename it
+there. One account can have more homes.
+
+**What changes:** the home has the same random ID as the usage reports. So from then on
+we know which account the reports belong to, including the ones already sent. The app also
+sends its version for the home once a day. Only you and our administrators see your homes.
+
+The app keeps a key that lets it add and update homes in your account. It can't remove
+them, sign in as you or change your account.
+
+### Disconnect
+
+Select **Disconnect** on the app's page. Turning usage reports off and restarting the app
+does the same. If our website can't be reached, the app tries again every hour.
+
+The home stays under **My homes** as "Not connected". When you connect again with the same
+account, it's the same home, with the name you gave it.
+
+**The reports stay linked to your account while the home is there.** That includes reports
+the app sends after you disconnect.
+
+### Remove the home
+
+Select **Remove** under **My homes** on our website. The home is deleted, and nothing links
+the reports to you any more. If the app is still connected, it notices within a day and
+disconnects.
+
+To connect this Home Assistant to another account, remove the home from the first one.
+
+If you uninstall the app and install it again, it gets a new random ID, so it becomes a new
+home. Restoring the app from a Home Assistant backup keeps the ID.
 
 ## See the report before it is sent
 
@@ -59,7 +104,8 @@ a private repository, its name and the name of the repository are in the report.
 
 As with any internet connection, the server that receives the report can see your
 IP address. The random ID lets reports from one installation be counted once. It
-isn't derived from your hardware or your account.
+isn't derived from your hardware or your account. We can't tell whose the reports are,
+unless you [connect your account](#connect-your-account).
 
 ## What the app can access
 
@@ -91,7 +137,8 @@ never installs an update by itself. That is up to you and the **Auto update** sw
 ## Turn it off
 
 Turn off **Send usage reports** and restart the app. It deletes the random ID, so
-turning reports on again creates a new one. To have reports you already sent
+turning reports on again creates a new one. If you connected your account, it also
+[disconnects](#disconnect). To have reports you already sent
 deleted, copy the `instance_id` from the log before you turn it off, because it is
 the only way to find them.
 Uninstalling the app also stops the reports.

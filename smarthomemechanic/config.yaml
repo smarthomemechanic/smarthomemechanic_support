@@ -1,7 +1,7 @@
 name: Smart Home Mechanic
-version: "0.4.0"
+version: "0.5.0"
 slug: smarthomemechanic
-description: Sends a pseudonymous usage report once a day, after you turn it on
+description: Sends a usage report once a day after you turn it on, and connects your account
 url: https://github.com/smarthomemechanic/smarthomemechanic_support/tree/main/smarthomemechanic
 stage: experimental
 arch:
@@ -10,6 +10,10 @@ arch:
 init: false
 # Needed for almost everything in the report. DOCS.md lists what is read and what is sent.
 homeassistant_api: true
+# The app's own page, where the user connects their account.
+ingress: true
+panel_title: Mechanic
+panel_icon: mdi:wrench
 options:
   telemetry: false
 schema:

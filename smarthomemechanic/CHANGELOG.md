@@ -1,3 +1,12 @@
+## 0.4.0
+
+- **Usage reports are now off until you turn them on.** If you never saved the app's
+  configuration, this update turns them off and deletes the random ID. To send
+  reports, turn on **Send usage reports** in the Configuration tab, save and restart
+  the app. If you saved the configuration with reports on, they stay on.
+- The app's texts now explain why to turn reports on: we can't look after a system
+  we know nothing about, so everything we add later will need them.
+
 ## 0.3.0
 
 - **The usage report has more details.** It now also has the type of installation

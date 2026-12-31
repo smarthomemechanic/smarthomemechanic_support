@@ -1,7 +1,7 @@
 name: Smart Home Mechanic
-version: "0.3.0"
+version: "0.4.0"
 slug: smarthomemechanic
-description: Sends a pseudonymous usage report once a day. You can turn it off
+description: Sends a pseudonymous usage report once a day, after you turn it on
 url: https://github.com/smarthomemechanic/smarthomemechanic_support/tree/main/smarthomemechanic
 stage: experimental
 arch:
@@ -11,7 +11,7 @@ init: false
 # Needed for almost everything in the report. DOCS.md lists what is read and what is sent.
 homeassistant_api: true
 options:
-  telemetry: true
+  telemetry: false
 schema:
   telemetry: bool
   endpoint: "match(^(https?://\\S+)?$)?"

@@ -11,7 +11,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-from report import TIMEOUT, NoRedirect
+from report import TIMEOUT, NoRedirect, ReportError
 
 CLIENT = "home-assistant-app"
 SCOPE = "home"
@@ -20,6 +20,8 @@ HOMES = "/api/pairing/v1/homes"
 JSON_API = "application/vnd.api+json"
 DAY = 24 * 60 * 60
 RETRY = 60 * 60
+# Opening the page asks the website again, but not each time it reloads.
+CHECK_AGAIN = 30
 
 log = logging.getLogger("pairing")
 
@@ -39,15 +41,18 @@ class Pairing:
     Never log a token or a device code: people post their logs.
     """
 
-    def __init__(self, data_dir, server, version, stop):
+    def __init__(self, data_dir, server, version, stop, home_assistant):
         self.file = Path(data_dir) / "account.json"
         self.server = server
         self.version = version
         self.stop = stop
+        self.home_assistant = home_assistant
         self.lock = threading.RLock()
         self.wake = threading.Event()
         self.code = None
         self.message = None
+        self.checking = False
+        self.checked = -CHECK_AGAIN
         self.account = self.load()
 
     def load(self):
@@ -127,9 +132,19 @@ class Pairing:
             raise PairingError(f"Can't sign in to {self.server}: status {status}") from err
         return token
 
+    def settings(self):
+        """Return the app's switches on its page in Home Assistant, and whether it has an update."""
+        try:
+            return self.home_assistant.app_settings()
+        except ReportError as err:
+            log.warning("Can't read the app's settings: %s", err)
+            return {}
+
     def save_home(self, home, token, create=False, connected=True):
         """Create or update the home. Return the status of the answer."""
         attributes = {"app_version": self.version, "connected": connected}
+        if connected:
+            attributes |= self.settings()
         data = {"type": "home", "id": home, "attributes": attributes}
         if create:
             data["attributes"]["name"] = "Home"
@@ -239,8 +254,15 @@ class Pairing:
                 self.save(self.account | {"leaving": True})
         self.wake.set()
 
+    def check(self):
+        """Ask the website whether the home is still there. The page shows the answer."""
+        if self.status == "connected" and time.monotonic() - self.checked > CHECK_AGAIN:
+            self.checked = time.monotonic()
+            self.checking = True
+            self.wake.set()
+
     def update(self):
-        """Tell the website the app's version, or leave. Return whether that worked."""
+        """Tell the website the app's version and settings, or leave. Return whether that worked."""
         with self.lock:
             if not self.account:
                 return True
@@ -270,7 +292,9 @@ class Pairing:
     def run(self):
         while not self.stop.is_set():
             self.wake.clear()
-            self.wake.wait(DAY if self.update() else RETRY)
+            done = self.update()
+            self.checking = False
+            self.wake.wait(DAY if done else RETRY)
 
     def close(self):
         self.wake.set()

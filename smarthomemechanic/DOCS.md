@@ -32,7 +32,10 @@ there. One account can have more homes.
 
 **What changes:** the home has the same random ID as the usage reports. So from then on
 we know which account the reports belong to, including the ones already sent. The app also
-sends its version for the home once a day. Only you and our administrators see your homes.
+sends for the home, once a day and when you open its page, its version, whether it has an
+update, and whether **Start on boot**, **Watchdog**, **Auto update** and **Show in
+sidebar** are on. You see them under **My homes**. Only you and our administrators see
+your homes.
 
 The app keeps a key that lets it add and update homes in your account. It can't remove
 them, sign in as you or change your account.
@@ -51,8 +54,8 @@ the app sends after you disconnect.
 ### Remove the home
 
 Select **Remove** under **My homes** on our website. The home is deleted, and nothing links
-the reports to you any more. If the app is still connected, it notices within a day and
-disconnects.
+the reports to you any more. If the app is still connected, it notices when you open
+its page, or within a day, and disconnects.
 
 To connect this Home Assistant to another account, remove the home from the first one.
 
@@ -114,6 +117,8 @@ app uses. The app changes nothing, except for showing or removing its own notifi
 reads:
 
 - the Supervisor's basic information, for the versions and the type of hardware
+- its own settings: Start on boot, Watchdog, Auto update and Show in sidebar, and
+  whether it has an update
 - Home Assistant's configuration, integrations and system information
 - the kinds of your entities, and the details of update entities
 - the list of Marketplace repositories

@@ -158,6 +158,21 @@ class HomeAssistant:
             notification |= {"title": "Smart Home Mechanic", "message": message}
             self.rest(f"{path}/create", notification)
 
+    def app_settings(self):
+        """Return the switches on this app's own page, and whether it has an update."""
+        info = self.rest("/addons/self/info")
+        try:
+            info = info["data"]
+            return {
+                "start_on_boot": info["boot"] == "auto",
+                "watchdog": info["watchdog"] is True,
+                "auto_update": info["auto_update"] is True,
+                "show_in_sidebar": info["ingress_panel"] is True,
+                "update_available": info["update_available"] is True,
+            }
+        except (KeyError, TypeError) as err:
+            raise ReportError(f"/addons/self/info: unexpected answer, {err!r}") from err
+
     def commands(self, *types):
         """Run WebSocket commands. Return each answer, or None for a failed command."""
         url = f"{self.url.replace('http', 'ws', 1)}/core/websocket"

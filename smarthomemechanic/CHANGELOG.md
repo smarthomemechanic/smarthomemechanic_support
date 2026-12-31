@@ -1,3 +1,12 @@
+## 0.5.1
+
+- The app's page now looks like the rest of Home Assistant and follows your theme.
+- When you remove the home on our website, the app notices as soon as you open its page.
+  Until now it took up to a day.
+- If you connected your account, the app also sends whether it has an update, and whether
+  Start on boot, Watchdog, Auto update and Show in sidebar are on for it. You see them
+  under My homes on our website.
+
 ## 0.5.0
 
 - **You can connect your account.** The app has its own page: select **Open web UI**, then

@@ -144,7 +144,8 @@ def start_pairing(telemetry, version, **page):
     reports_on = options.get("telemetry") is True
     server = urlsplit(options.get("endpoint") or ENDPOINT)
     pairing = Pairing(
-        telemetry.state_file.parent, f"{server.scheme}://{server.netloc}", version, telemetry.stop
+        telemetry.state_file.parent, f"{server.scheme}://{server.netloc}", version, telemetry.stop,
+        telemetry.home_assistant,
     )
     # The random ID is also the ID of the home in the account.
     home = telemetry.load_state()["instance_id"] if reports_on else None

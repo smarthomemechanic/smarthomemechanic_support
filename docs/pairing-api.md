@@ -81,18 +81,21 @@ Content-Type: application/vnd.api+json
 | `name` | string | 1 to 255 characters. The user can change it on the website |
 | `app_version` | string | Up to 32 characters |
 | `connected` | boolean | `false` after disconnecting. `true` when left out while adding |
+| `start_on_boot`, `watchdog`, `auto_update`, `show_in_sidebar` | boolean | Optional, since app version 0.5.1. The switches on the app's page in Home Assistant. Left out when the app can't read them |
+| `update_available` | boolean | Optional, since app version 0.5.1. Whether Home Assistant offers an update of the app |
 
 | Request | Used for | Answers |
 | --- | --- | --- |
 | `POST /api/pairing/v1/homes` | Add the home | `201`, or `409` when a home with this ID exists |
-| `PATCH /api/pairing/v1/homes/{id}` | Send `app_version` and `connected` | `200`, `403` when it is in another account, `404` when it was removed |
+| `PATCH /api/pairing/v1/homes/{id}` | Send `app_version`, `connected` and the switches | `200`, `403` when it is in another account, `404` when it was removed |
 
 After `409`, the app sends the `PATCH`. With `200` it is connected to the same home again,
 and with `403` the home is in another account.
 
 The app can't delete a home. Only the user can, on the website.
 
-The app sends its version once a day and after each start. That is also how it finds out
+The app sends its version and the switches once a day, after each start and when the user
+opens its page. That is also how it finds out
 that the user removed the home.
 
 ## 4. Disconnect

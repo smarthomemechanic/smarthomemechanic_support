@@ -1,4 +1,4 @@
-"""Send a daily usage report, unless the user turned it off. DOCS.md describes the report to users."""
+"""Send a daily usage report if the user turned it on. DOCS.md describes the report to users."""
 
 import json
 import logging
@@ -105,7 +105,10 @@ class Telemetry:
         options = json.loads(self.options_file.read_text())
         if options.get("telemetry") is not True:
             self.state_file.unlink(missing_ok=True)
-            log.info("Usage reports are off. Nothing is sent.")
+            log.info(
+                "Usage reports are off. Nothing is sent. To turn them on, open the "
+                "Configuration tab, turn on Send usage reports, save and restart."
+            )
             self.notify(None)
             # Home Assistant may still be starting, so try until the report shows.
             while not self.preview() and not self.stop.wait(RETRY_FIRST):

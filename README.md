@@ -4,7 +4,7 @@ A Home Assistant app repository (apps were formerly called add-ons).
 
 | App | What it does |
 | --- | --- |
-| [Smart Home Mechanic](smarthomemechanic/) | Sends a pseudonymous usage report once a day. You can turn it off. [What is sent](smarthomemechanic/DOCS.md#what-is-sent) |
+| [Smart Home Mechanic](smarthomemechanic/) | Sends a pseudonymous usage report once a day, after you turn it on. [What is sent](smarthomemechanic/DOCS.md#what-is-sent) |
 
 ## Install
 
@@ -15,8 +15,8 @@ You need Home Assistant OS, because apps don't run in Home Assistant Container.
 1. Click the button above, or add `https://github.com/smarthomemechanic/smarthomemechanic_support`
    under **Repositories** in the app store.
 2. Install **Smart Home Mechanic**. Your Home Assistant builds it, so this can take a few minutes.
-3. Follow the setup steps on the app's page. Usage reports are on by default. To turn
-   them off, do it in the Configuration tab before you start the app.
+3. Follow the setup steps on the app's page. Usage reports are off until you
+   turn them on in the Configuration tab. Please do, because everything we add later will need them.
 
 ## Report server
 

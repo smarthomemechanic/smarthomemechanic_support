@@ -1,15 +1,25 @@
 # Smart Home Mechanic
 
 This is an early test version. It does one thing: it sends a usage report once a
-day and each time it starts. Reports are on by default, and you can turn them off.
+day and each time it starts. Reports are off until you turn them on.
+
+## Turn it on
+
+1. Open the **Configuration** tab, turn on **Send usage reports** and save.
+2. Start the app, or restart it if it is already running.
+
+Please turn reports on if you want to use Smart Home Mechanic. We can't look after a
+system we know nothing about, so everything we add to the app later will need them.
+
+By turning reports on, you agree that the app reads and sends the data listed in
+[What is sent](#what-is-sent). You can [turn them off](#turn-it-off) at any time.
 
 ## See the report before it is sent
 
-1. Before you start the app, open the **Configuration** tab, turn off **Send usage
-   reports** and save.
-2. Start the app and open the **Log** tab. It shows the report, and nothing is sent.
-3. If you are happy with it, turn **Send usage reports** on again, save and restart
-   the app. The log shows every report it sends.
+1. Start the app while **Send usage reports** is off, and open the **Log** tab. It
+   shows the report, and nothing is sent.
+2. If you are happy with it, turn **Send usage reports** on, save and restart the
+   app. The log shows every report it sends.
 
 ## What is sent
 

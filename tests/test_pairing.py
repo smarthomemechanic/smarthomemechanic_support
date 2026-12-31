@@ -80,6 +80,12 @@ class Website(BaseHTTPRequestHandler):
         site.homes[home] |= json.loads(body)["data"]["attributes"]
         return self.reply(200, {"data": {}})
 
+    def do_GET(self):
+        # The Supervisor, which has the same address here.
+        if self.path != "/addons/self/info" or not self.server.info:
+            return self.reply(400)
+        return self.reply(200, {"result": "ok", "data": self.server.info})
+
     do_POST = do_PATCH = do_DELETE = handle_request
 
 
@@ -89,6 +95,7 @@ class PairingTest(unittest.TestCase):
         self.url = site.link = f"http://127.0.0.1:{site.server_port}"
         site.requests, site.revoked, site.homes, site.taken = [], [], {}, set()
         site.count, site.expires_in, site.answer = 0, 1800, "authorization_pending"
+        site.info = {}
         site.down = site.signed_out = site.blocked = False
         self.serve(site)
         directory = tempfile.TemporaryDirectory()
@@ -280,6 +287,29 @@ class PairingTest(unittest.TestCase):
         self.until(lambda: self.pairing.status == "off")
         self.assertIn("was removed", self.page())
         self.assertEqual(self.site.revoked, [f"refresh-{self.site.count}"])
+
+    def test_opening_the_page_notices_a_removed_home(self):
+        self.connected()
+        self.until(lambda: not self.pairing.checking)
+        self.site.homes.clear()
+        self.pairing.checked -= 60
+        self.page()
+        self.until(lambda: self.pairing.status == "off")
+        self.assertIn("was removed", self.page())
+
+    def test_settings_of_the_app(self):
+        self.site.info = {"boot": "auto", "watchdog": True, "auto_update": False, "ingress_panel": True,
+                          "update_available": True}
+        self.connected()
+        home = self.site.homes[self.home]
+        self.assertIs(home["start_on_boot"], True)
+        self.assertIs(home["watchdog"], True)
+        self.assertIs(home["auto_update"], False)
+        self.assertIs(home["show_in_sidebar"], True)
+        self.assertIs(home["update_available"], True)
+        self.site.info["boot"] = "manual"
+        self.pairing.update()
+        self.assertIs(home["start_on_boot"], False)
 
     def test_account_that_no_longer_exists(self):
         self.connected()

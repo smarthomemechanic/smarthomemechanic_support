@@ -8,7 +8,10 @@ import threading
 import time
 import uuid
 from pathlib import Path
+from urllib.parse import urlsplit
 
+from page import PageServer
+from pairing import Pairing
 from report import HomeAssistant, ReportError, VersionRetired, build_report, request
 
 # docs/telemetry-api.md describes the request to the server.
@@ -135,11 +138,31 @@ class Telemetry:
                 wait, retry = retry, min(retry * 2, RETRY_MAX)
 
 
+def start_pairing(telemetry, version, **page):
+    """Serve the app's page and keep the connection to the account. Return both."""
+    options = json.loads(telemetry.options_file.read_text())
+    reports_on = options.get("telemetry") is True
+    server = urlsplit(options.get("endpoint") or ENDPOINT)
+    pairing = Pairing(
+        telemetry.state_file.parent, f"{server.scheme}://{server.netloc}", version, telemetry.stop
+    )
+    # The random ID is also the ID of the home in the account.
+    home = telemetry.load_state()["instance_id"] if reports_on else None
+    if pairing.account and pairing.account["home"] != home:
+        log.info("Disconnecting from the account: the usage reports it needs have stopped.")
+        pairing.disconnect()
+    server = PageServer(pairing, home, **page)
+    for target in (server.serve_forever, pairing.run):
+        threading.Thread(target=target, daemon=True).start()
+    return pairing, server
+
+
 def main():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     telemetry = Telemetry("/data", "http://supervisor", os.environ["SUPERVISOR_TOKEN"])
     for number in (signal.SIGTERM, signal.SIGINT):
         signal.signal(number, lambda *_: telemetry.stop.set())
+    start_pairing(telemetry, os.environ.get("APP_VERSION", "unknown"))
     telemetry.run()
 
 

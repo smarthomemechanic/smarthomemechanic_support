@@ -1,3 +1,13 @@
+## 0.5.0
+
+- **You can connect your account.** The app has its own page: select **Open web UI**, then
+  **Connect**, and confirm the code on smarthomemechanic.com. Your Home Assistant is then on
+  our website under My homes. It needs usage reports turned on.
+- Connecting links the usage reports to your account, including the ones already sent. If
+  you don't connect, nothing changes.
+- You can disconnect and connect the same home again later. The home, and the link to the
+  reports, stay in your account until you remove the home on our website.
+
 ## 0.4.0
 
 - **Usage reports are now off until you turn them on.** If you never saved the app's

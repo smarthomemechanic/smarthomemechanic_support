@@ -4,7 +4,7 @@ A Home Assistant app repository (apps were formerly called add-ons).
 
 | App | What it does |
 | --- | --- |
-| [Smart Home Mechanic](smarthomemechanic/) | Sends a pseudonymous usage report once a day, after you turn it on. [What is sent](smarthomemechanic/DOCS.md#what-is-sent) |
+| [Smart Home Mechanic](smarthomemechanic/) | Sends a usage report once a day after you turn it on, and connects your account. [What is sent](smarthomemechanic/DOCS.md#what-is-sent) |
 
 ## Install
 
@@ -22,6 +22,8 @@ You need Home Assistant OS, because apps don't run in Home Assistant Container.
 
 Reports go to `https://smarthomemechanic.com/api/telemetry/v2`. The request is
 described in [docs/telemetry-api.md](docs/telemetry-api.md).
+
+Connecting an account is described in [docs/pairing-api.md](docs/pairing-api.md).
 
 ## Development
 

@@ -17,6 +17,11 @@ and no log messages.
 turn them on.** We can't look after a system we know nothing about, so everything we
 add to the app later will need them. You can turn them off again at any time.
 
+**Connect your account.** You don't need an account to send reports. With reports on, you
+can connect this Home Assistant to your account on smarthomemechanic.com. That links the
+reports to your account, including the ones already sent. Without it, we can't tell whose
+they are.
+
 ## Set it up
 
 After installing:
@@ -28,4 +33,7 @@ After installing:
 
    ![The Controls card with Start and the three switches turned on](https://raw.githubusercontent.com/smarthomemechanic/smarthomemechanic_support/main/docs/images/controls.png)
 
-The **Documentation** tab describes the report in detail.
+4. Select **Open web UI**, then **Connect**. The app shows a code and opens our website,
+   where you sign in and confirm it.
+
+The **Documentation** tab describes the report and the connection in detail.

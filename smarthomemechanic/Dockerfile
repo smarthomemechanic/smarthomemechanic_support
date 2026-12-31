@@ -11,6 +11,7 @@ CMD ["/usr/bin/with-contenv", "python3", "/app/telemetry.py"]
 
 ARG BUILD_VERSION
 ARG BUILD_ARCH
+ENV APP_VERSION=${BUILD_VERSION}
 LABEL \
     io.hass.type="app" \
     io.hass.version="${BUILD_VERSION}" \

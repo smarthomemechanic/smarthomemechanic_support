@@ -16,6 +16,8 @@ GITHUB = "https://github.com"
 
 FAILED_STATES = {"setup_error", "setup_retry", "migration_error", "failed_unload"}
 DATABASES = {"sqlite", "mysql", "postgresql"}
+# The name in repository.yaml.
+OWN_REPOSITORY = "Smart Home Mechanic"
 # Devices of the hassio integration that have updates but aren't apps.
 SYSTEM_DEVICES = {"core", "OS", "supervisor"}
 
@@ -360,6 +362,18 @@ def _build_report(home_assistant, instance_id):
                     "latest": version(entity["latest"]),
                 }
             )
+    # Home Assistant doesn't notice new apps until it restarts if it had none
+    # before. So this app can be missing, but it knows itself.
+    own = matching(SLUG, app.get("slug"))
+    if own and not own.startswith("local_") and own not in {a["slug"] for a in addons}:
+        addons.append(
+            {
+                "slug": own,
+                "name": text(app.get("name"), 100),
+                "version": version(app["version"]),
+                "repository": OWN_REPOSITORY,
+            }
+        )
     updates += [
         {
             "integration": store,

@@ -1,3 +1,8 @@
+## 0.5.4
+
+- On a system without other apps, the report now lists this app right away. Until now it
+  was missing until Home Assistant restarted.
+
 ## 0.5.3
 
 - The Configuration tab now says how to connect your account after you turn usage reports on.

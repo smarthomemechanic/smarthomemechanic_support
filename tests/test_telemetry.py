@@ -347,25 +347,40 @@ class TelemetryTest(unittest.TestCase):
             ],
         )
 
-    def test_lists_itself_when_home_assistant_does_not(self):
-        itself = {"slug": "b8ab9886_smarthomemechanic", "name": "Smart Home Mechanic", "version": "0.5.4"}
-        self.server.answers["/addons/self/info"] = {"data": itself | {"repository": "b8ab9886"}}
+    def test_describes_itself_without_home_assistant(self):
+        def again():
+            self.server.received.clear()
+            (self.data / "state.json").unlink(missing_ok=True)
+            return self.sent()
+
+        itself = {"slug": "b8ab9886_smarthomemechanic", "name": "Smart Home Mechanic", "version": "0.5.5"}
+        info = itself | {"repository": "b8ab9886", "version_latest": "0.5.5", "update_available": False}
         listed = itself | {"repository": "Smart Home Mechanic"}
-        self.assertEqual(self.sent()["addons"], [listed])
-        self.server.received.clear()
-        (self.data / "state.json").unlink()
+        self.server.answers["/addons/self/info"] = {"data": info}
+        self.assertEqual(again()["addons"], [listed])
+
+        # Home Assistant hasn't noticed the update to this version yet.
         self.entities(update(
             "hassio", title=itself["name"], device=[["hassio", itself["slug"]]],
-            repository="Smart Home Mechanic", installed="0.5.4",
+            repository="Smart Home Mechanic", installed="0.5.4", latest="0.5.5",
         ))
-        self.assertEqual(self.sent()["addons"], [listed])
-        self.server.received.clear()
-        (self.data / "state.json").unlink()
+        sent = again()
+        self.assertEqual((sent["addons"], sent["updates"]), ([listed], []))
+
+        info |= {"version_latest": "0.5.6", "update_available": True}
+        self.server.answers["/addons/self/info"] = {"data": info}
+        sent = again()
+        self.assertEqual(sent["addons"], [listed])
+        self.assertEqual(
+            [tuple(u.values()) for u in sent["updates"]],
+            [("hassio", "Smart Home Mechanic", "0.5.5", "0.5.6")],
+        )
+
         # Installed from the user's own folder.
-        itself["slug"] = "local_smarthomemechanic"
+        self.server.answers["/addons/self/info"] = {"data": info | {"slug": "local_smarthomemechanic"}}
         self.entities()
-        self.server.answers["/addons/self/info"] = {"data": itself}
-        self.assertEqual(self.sent()["addons"], [])
+        sent = again()
+        self.assertEqual((sent["addons"], sent["updates"]), ([], []))
 
     def test_marketplace_and_hacs(self):
         self.server.github = {"/me/public": 200, "/me/renamed": 301}

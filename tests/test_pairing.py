@@ -138,6 +138,9 @@ class PairingTest(unittest.TestCase):
         while not condition():
             self.assertLess(time.time(), end, "\n".join(self.logs.output))
             time.sleep(0.01)
+        # The status changes just before account.json does, both under this lock.
+        with self.pairing.lock:
+            pass
 
     def connected(self):
         self.start()

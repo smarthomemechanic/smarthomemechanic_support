@@ -1,3 +1,8 @@
+## 0.5.5
+
+- Right after an update, the report now lists this app with its new version. Until now it
+  could list the old one until the next report.
+
 ## 0.5.4
 
 - On a system without other apps, the report now lists this app right away. Until now it

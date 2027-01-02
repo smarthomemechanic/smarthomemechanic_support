@@ -334,11 +334,34 @@ def _build_report(home_assistant, instance_id):
     named = {domain for domain in named if matching(DOMAIN, domain)}
 
     addons, updates = [], []
+    # This app knows itself best. Home Assistant lists an old version for a while
+    # after an update, and misses the first app of a system until it restarts.
+    own = matching(SLUG, app.get("slug"))
+    if own and not own.startswith("local_"):
+        addons.append(
+            {
+                "slug": own,
+                "name": text(app.get("name"), 100),
+                "version": version(app["version"]),
+                "repository": OWN_REPOSITORY,
+            }
+        )
+        if app.get("update_available") is True:
+            updates.append(
+                {
+                    "integration": "hassio",
+                    "name": text(app.get("name"), 100),
+                    "installed": version(app["version"]),
+                    "latest": version(app.get("version_latest")),
+                }
+            )
     for entity in entities["updates"]:
         name = None
         if entity["domain"] == "hassio":
             name = text(entity["title"], 100)
             device = entity["device"][0][1] if entity["device"] else None
+            if own and device == own:
+                continue
             if device not in SYSTEM_DEVICES:
                 if not matching(SLUG, device) or device.startswith("local_"):
                     continue
@@ -362,18 +385,6 @@ def _build_report(home_assistant, instance_id):
                     "latest": version(entity["latest"]),
                 }
             )
-    # Home Assistant doesn't notice new apps until it restarts if it had none
-    # before. So this app can be missing, but it knows itself.
-    own = matching(SLUG, app.get("slug"))
-    if own and not own.startswith("local_") and own not in {a["slug"] for a in addons}:
-        addons.append(
-            {
-                "slug": own,
-                "name": text(app.get("name"), 100),
-                "version": version(app["version"]),
-                "repository": OWN_REPOSITORY,
-            }
-        )
     updates += [
         {
             "integration": store,

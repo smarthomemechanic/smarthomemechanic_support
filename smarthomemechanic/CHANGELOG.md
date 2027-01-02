@@ -1,3 +1,7 @@
+## 0.5.2
+
+- If usage reports are off, the app's page now links straight to its Configuration tab.
+
 ## 0.5.1
 
 - The app's page now looks like the rest of Home Assistant and follows your theme.

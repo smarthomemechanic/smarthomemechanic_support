@@ -1,5 +1,5 @@
 name: Smart Home Mechanic
-version: "0.5.1"
+version: "0.5.2"
 slug: smarthomemechanic
 description: Sends a usage report once a day after you turn it on, and connects your account
 url: https://github.com/smarthomemechanic/smarthomemechanic_support/tree/main/smarthomemechanic

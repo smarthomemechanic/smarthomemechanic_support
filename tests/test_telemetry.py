@@ -347,6 +347,26 @@ class TelemetryTest(unittest.TestCase):
             ],
         )
 
+    def test_lists_itself_when_home_assistant_does_not(self):
+        itself = {"slug": "b8ab9886_smarthomemechanic", "name": "Smart Home Mechanic", "version": "0.5.4"}
+        self.server.answers["/addons/self/info"] = {"data": itself | {"repository": "b8ab9886"}}
+        listed = itself | {"repository": "Smart Home Mechanic"}
+        self.assertEqual(self.sent()["addons"], [listed])
+        self.server.received.clear()
+        (self.data / "state.json").unlink()
+        self.entities(update(
+            "hassio", title=itself["name"], device=[["hassio", itself["slug"]]],
+            repository="Smart Home Mechanic", installed="0.5.4",
+        ))
+        self.assertEqual(self.sent()["addons"], [listed])
+        self.server.received.clear()
+        (self.data / "state.json").unlink()
+        # Installed from the user's own folder.
+        itself["slug"] = "local_smarthomemechanic"
+        self.entities()
+        self.server.answers["/addons/self/info"] = {"data": itself}
+        self.assertEqual(self.sent()["addons"], [])
+
     def test_marketplace_and_hacs(self):
         self.server.github = {"/me/public": 200, "/me/renamed": 301}
         repositories = [

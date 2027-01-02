@@ -171,7 +171,11 @@ class PairingTest(unittest.TestCase):
 
     def test_reports_off(self):
         self.start(on=False)
-        self.assertIn("Turn on usage reports first", self.page())
+        # The Supervisor uses the app's full name as the host name, with dashes.
+        with unittest.mock.patch("socket.gethostname", return_value="a1b2c3d4-smarthomemechanic"):
+            page = self.page()
+        self.assertIn("Turn on usage reports first", page)
+        self.assertIn('href="/config/app/a1b2c3d4_smarthomemechanic/config" target="_top"', page)
         with self.assertRaises(urllib.error.HTTPError):
             self.page("connect")
         self.assertEqual(self.site.requests, [])

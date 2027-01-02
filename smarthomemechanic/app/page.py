@@ -2,11 +2,22 @@
 
 import html
 import logging
+import socket
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = 8099
 # Home Assistant signs users in and passes their requests on from this address.
 INGRESS = "172.30.32.2"
+
+
+def configuration_tab():
+    """Return the path of the app's Configuration tab in Home Assistant 2026.2 and newer.
+
+    The app's full name starts with a hash of its repository's address. The
+    Supervisor uses it as the host name, with dashes instead of underscores.
+    """
+    return f"/config/app/{socket.gethostname().replace('-', '_')}/config"
+
 
 # The kind of Home Assistant alert, and its text.
 MESSAGES = {
@@ -86,6 +97,7 @@ h1 { margin: 0; padding: 12px 16px 16px; color: var(--ha-card-header-color, var(
 .content > * { margin: 16px 0 0; }
 .content > :first-child { margin-top: 0; }
 ol { padding-inline-start: 20px; }
+a:not(.button) { color: var(--primary-color); }
 .small { color: var(--secondary-text-color); }
 .alert { position: relative; display: flex; align-items: center; gap: 8px; padding: 8px; line-height: normal; }
 .alert::after { position: absolute; inset: 0; border-radius: 4px; background: var(--kind); opacity: .12; pointer-events: none; content: ""; }
@@ -165,7 +177,7 @@ def render(pairing, reports_on):
         body = card("Turn on usage reports first", f"""{note}
 <p>We can't look after a system we know nothing about, so your account needs the app's usage reports.</p>
 <ol>
-<li>Open the app's <strong>Configuration</strong> tab.</li>
+<li>Open the app's <a href="{html.escape(configuration_tab())}" target="_top">Configuration tab</a>.</li>
 <li>Turn on <strong>Send usage reports</strong> and save.</li>
 <li>Restart the app and come back to this page.</li>
 </ol>""")

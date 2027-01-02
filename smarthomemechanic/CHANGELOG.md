@@ -1,3 +1,7 @@
+## 0.5.3
+
+- The Configuration tab now says how to connect your account after you turn usage reports on.
+
 ## 0.5.2
 
 - If usage reports are off, the app's page now links straight to its Configuration tab.

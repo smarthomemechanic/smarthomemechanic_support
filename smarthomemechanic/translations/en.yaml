@@ -9,6 +9,9 @@ configuration:
       occurred. The Documentation tab has the full list. We need this to look after
       your system, so later features will work only while it is on. While it is off,
       the Log tab shows the report without sending it.
+      Once it is on and saved, you are ready to connect this Home Assistant to your
+      account on smarthomemechanic.com: restart the app, then select Open web UI on
+      its Info tab.
   endpoint:
     name: Report server (for testing)
     description: >-
